@@ -7,7 +7,7 @@
 <meta name="description" content="Jonathan Perez — AI product engineer. Software engineer since 2016, founder of an independent product studio, building and shipping products end to end with AI agents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -168,6 +168,11 @@
   .loop .node-label { font-family: var(--mono); font-size: 13px; fill: var(--night-ink); letter-spacing: 0.04em; }
   .loop .center-1 { font-family: var(--serif); font-size: 30px; fill: #fff; }
   .loop .center-2 { font-family: var(--mono); font-size: 10.5px; fill: var(--night-ink-2); letter-spacing: 0.14em; }
+  .loop .node { fill: #0e1215; stroke: var(--c); stroke-width: 2; transition: fill 0.35s, filter 0.35s; }
+  .loop .node.on { fill: var(--c); filter: drop-shadow(0 0 7px var(--c)); }
+
+  /* ── TOPOGRAPHY (drawn by script into a tile) ── */
+  main { background-color: var(--paper); background-image: var(--topo, none); background-size: 960px 960px; background-repeat: repeat; }
 
   /* ── PILLARS ── */
   .pillars {
@@ -176,15 +181,19 @@
     margin-top: -78px;
   }
   .pillar {
+    position: relative; overflow: hidden; isolation: isolate;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 22px 22px 22px;
+    padding: 86px 22px 22px;
     box-shadow: 0 18px 50px -24px rgba(14,18,21,0.25);
   }
-  .pillar-icon {
-    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-    background: var(--accent-soft); color: var(--accent-ink); margin-bottom: 14px;
+  .pillar-art {
+    position: absolute; top: -18px; right: -10px; width: 176px; height: 176px; z-index: -1;
+    color: var(--accent); opacity: 0.85; pointer-events: none;
+    -webkit-mask-image: linear-gradient(200deg, #000 26%, transparent 62%);
+            mask-image: linear-gradient(200deg, #000 26%, transparent 62%);
+    transition: transform 0.8s var(--ease);
   }
-  .pillar-icon svg { width: 20px; height: 20px; }
+  .pillar:hover .pillar-art { transform: rotate(-4deg) scale(1.05); }
   .pillar h3 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
   .pillar p { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
 
@@ -238,12 +247,21 @@
   .products { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
   .product {
     grid-column: span 2;
-    background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+    --c1: var(--ink); --c2: var(--accent); --g: var(--c1), var(--c2);
+    --btn: var(--c1); --btn-hover: var(--c2); --btn-hover-ink: #fff;
+    border: 2px solid transparent;
+    background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, var(--g)) border-box;
+    border-radius: 20px; overflow: hidden;
     display: flex; flex-direction: column;
     transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s;
   }
   .product.wide { grid-column: span 3; }
-  .product:hover { transform: translateY(-5px); box-shadow: 0 26px 60px -28px rgba(14,18,21,0.35); border-color: #d2cdc1; }
+  .product:hover { transform: translateY(-5px); box-shadow: 0 26px 60px -28px color-mix(in srgb, var(--c2) 70%, transparent); }
+  .p-lsgv { --c1: #1c2d4a; --c2: #4d8960; --g: #1c2d4a, #4d8960, #c9ad7f; }
+  .p-xcryptic { --c1: #1e6b45; --c2: #e8883a; --g: #e8883a, #3d8c4a, #1e6b45; --btn-hover-ink: #0b0f0d; }
+  .p-forge { --c1: #ff4f14; --c2: #ffb04a; --g: #ff4f14, #ff8a2a, #ffc061; --btn: #c2380a; --btn-hover-ink: #1d0d03; }
+  .p-playlist { --c1: #1f6feb; --c2: #238636; --g: #1f6feb, #8957e5, #238636; }
+  .p-consistenz { --c1: #e73879; --c2: #fcc737; --g: #e73879, #f07f58, #fcc737; --btn: #d1286a; --btn-hover-ink: #2a1408; }
   .art { position: relative; aspect-ratio: 16 / 7.5; overflow: hidden; }
   .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -253,16 +271,16 @@
   .product .desc { font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
   .features { list-style: none; display: grid; gap: 6px; margin-bottom: 16px; }
   .features li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: 13px; color: var(--ink); line-height: 1.45; }
-  .features li svg { width: 14px; height: 14px; color: var(--accent); margin-top: 2px; }
+  .features li svg { width: 14px; height: 14px; color: var(--c2); margin-top: 2px; }
   .product .go {
     margin-top: auto; align-self: flex-start;
     display: inline-flex; align-items: center; gap: 7px;
-    font-size: 13px; font-weight: 600; text-decoration: none; color: var(--ink);
-    border: 1px solid var(--ink); border-radius: 999px; padding: 8px 14px;
-    transition: background 0.2s, color 0.2s, gap 0.25s var(--ease);
+    font-size: 13px; font-weight: 600; text-decoration: none; color: var(--btn);
+    border: 1.5px solid var(--btn); border-radius: 999px; padding: 8px 14px;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, gap 0.25s var(--ease);
   }
   .product .go svg { width: 14px; height: 14px; }
-  .product .go:hover { background: var(--ink); color: #fff; gap: 11px; }
+  .product .go:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--btn-hover-ink); gap: 11px; }
   .product .go.soon { border-style: dashed; color: var(--ink-3); border-color: var(--ink-3); pointer-events: none; }
   .go .url { display: none; }
 
@@ -272,8 +290,20 @@
   .tool-group h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
   .tool-group h3 svg { width: 17px; height: 17px; color: var(--accent); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips .chip { background: var(--card); font-size: 12px; }
-  .chips .chip.key { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chips .chip { background: var(--card); font-size: 12px; border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+  .chips .chip svg { width: 13px; height: 13px; flex-shrink: 0; }
+  @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .chips .chip.rainbow {
+    border: 1.5px solid transparent;
+    background: linear-gradient(var(--card), var(--card)) padding-box,
+                conic-gradient(from var(--ang), #ff5f6d, #ffb347, #f9e45b, #4ade80, #22d3ee, #818cf8, #e879f9, #ff5f6d) border-box;
+    animation: spin 5s linear infinite;
+  }
+  @keyframes spin { to { --ang: 360deg; } }
+  .chips .chip.brand-claude { color: #c15f3c; border-color: #d97757; }
+  .chips .chip.brand-codex { color: #3b5bdb; border-color: #7a9dff; }
+  .chips .chip.brand-cursor { color: #111; border-color: #111; }
+  @media (prefers-reduced-motion: reduce) { .chips .chip.rainbow { animation: none; } }
 
   /* ── JOURNEY ── */
   .journey { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; }
@@ -345,7 +375,8 @@
   @media print {
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     html { font-size: 10px; }
-    body { background: #fff; font-size: 10.5px; line-height: 1.45; }
+    html { background: var(--paper) var(--topo, none) repeat; background-size: 640px 640px; }
+    body { background: transparent; font-size: 10.5px; line-height: 1.45; }
     .wrap { width: 100%; }
     .nav, .hero-canvas, .hero::after, .cta, .hero-actions, .section-note, .go svg { display: none !important; }
     .js .reveal { opacity: 1 !important; transform: none !important; }
@@ -365,13 +396,16 @@
     .loop-caption { font-size: 7.5px; }
 
     .pillars { margin-top: 10px; gap: 8px; }
-    .pillar { padding: 10px 12px; border-radius: 10px; box-shadow: none; display: grid; grid-template-columns: 26px 1fr; gap: 0 9px; }
-    .pillar-icon { width: 26px; height: 26px; border-radius: 8px; margin: 0; grid-row: span 2; }
-    .pillar-icon svg { width: 14px; height: 14px; }
+    .pillar { padding: 12px 12px 10px 12px; border-radius: 10px; box-shadow: none; }
+    .pillar-art { width: 78px; height: 78px; top: -6px; right: -6px; opacity: 0.5; }
+    .pillar h3, .pillar p { max-width: 74%; }
+    .loop .node { fill: var(--c); }
+    main { background: none; }
+    .product { border-width: 1.5px; }
     .pillar h3 { font-size: 11px; margin-bottom: 1px; }
     .pillar p { font-size: 9.5px; }
 
-    .section { padding-top: 16px; }
+    .section { padding-top: 20px; }
     .section-head { margin-bottom: 9px; }
     .kicker { font-size: 8.5px; margin-bottom: 3px; }
     .section h2 { font-size: 22px; }
@@ -405,7 +439,7 @@
     .features { gap: 3px; margin-bottom: 7px; }
     .features li { font-size: 9px; grid-template-columns: 11px 1fr; gap: 4px; }
     .features li svg { width: 10px; height: 10px; margin-top: 1px; }
-    .product .go { border: none; padding: 0; font-size: 9px; font-family: var(--mono); color: var(--accent-ink); font-weight: 500; }
+    .product .go { border: none; padding: 0; font-size: 9px; font-family: var(--mono); color: var(--btn); font-weight: 500; }
     .product .go .label { display: none; }
     .product .go .url { display: inline; }
     .product .go.soon .url { color: var(--ink-3); }
@@ -498,8 +532,10 @@
         </defs>
         <circle cx="200" cy="200" r="150" fill="url(#core)"/>
         <circle cx="200" cy="200" r="130" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="2 6"/>
-        <circle cx="200" cy="200" r="130" fill="none" stroke="url(#ring)" stroke-width="2" stroke-opacity="0.7"/>
-        <path id="loopPath" d="M200 70 A130 130 0 1 1 199.99 70" fill="none"/>
+        <g id="loopRing">
+          <circle id="loopGlow" cx="200" cy="200" r="130" fill="none" stroke="url(#ring)" stroke-width="10" opacity="0" filter="url(#blur)"/>
+          <circle id="loopLine" cx="200" cy="200" r="130" fill="none" stroke="url(#ring)" stroke-width="2" stroke-opacity="0.7"/>
+        </g>
         <!-- arrowheads along the loop -->
         <g fill="#35e0b5" opacity="0.8">
           <path d="M292 108 l10 -2 -4 9z"/>
@@ -507,33 +543,21 @@
           <path d="M108 292 l-10 2 4 -9z"/>
           <path d="M108 108 l-2 -10 9 4z"/>
         </g>
-        <!-- nodes -->
-        <g>
-          <circle cx="200" cy="70" r="9" fill="#0e1215" stroke="#35e0b5" stroke-width="2">
-            <animate attributeName="r" values="9;14;9;9" keyTimes="0;0.06;0.2;1" dur="8s" begin="0s" repeatCount="indefinite"/>
-          </circle>
+        <!-- nodes (filled in turn by the script as the comet passes) -->
+        <g id="loopNodes">
+          <circle class="node" cx="200" cy="70" r="9" style="--c:#35e0b5"/>
           <text class="node-label" x="200" y="44" text-anchor="middle">SPEC</text>
-          <circle cx="330" cy="200" r="9" fill="#0e1215" stroke="#35e0b5" stroke-width="2">
-            <animate attributeName="r" values="9;14;9;9" keyTimes="0;0.06;0.2;1" dur="8s" begin="2s" repeatCount="indefinite"/>
-          </circle>
+          <circle class="node" cx="330" cy="200" r="9" style="--c:#5cc8ff"/>
           <text class="node-label" x="348" y="205" text-anchor="start">BUILD</text>
-          <circle cx="200" cy="330" r="9" fill="#0e1215" stroke="#35e0b5" stroke-width="2">
-            <animate attributeName="r" values="9;14;9;9" keyTimes="0;0.06;0.2;1" dur="8s" begin="4s" repeatCount="indefinite"/>
-          </circle>
+          <circle class="node" cx="200" cy="330" r="9" style="--c:#b48cff"/>
           <text class="node-label" x="200" y="366" text-anchor="middle">VERIFY</text>
-          <circle cx="70" cy="200" r="9" fill="#0e1215" stroke="#35e0b5" stroke-width="2">
-            <animate attributeName="r" values="9;14;9;9" keyTimes="0;0.06;0.2;1" dur="8s" begin="6s" repeatCount="indefinite"/>
-          </circle>
+          <circle class="node" cx="70" cy="200" r="9" style="--c:#ffc861"/>
           <text class="node-label" x="52" y="205" text-anchor="end">IMPROVE</text>
         </g>
         <!-- travelling comet -->
-        <g>
-          <circle r="12" fill="#35e0b5" filter="url(#blur)" opacity="0.8">
-            <animateMotion dur="8s" repeatCount="indefinite" rotate="auto"><mpath href="#loopPath"/></animateMotion>
-          </circle>
-          <circle r="4.5" fill="#ffffff">
-            <animateMotion dur="8s" repeatCount="indefinite" rotate="auto"><mpath href="#loopPath"/></animateMotion>
-          </circle>
+        <g id="loopComet" transform="translate(200 70)">
+          <circle r="12" fill="#35e0b5" filter="url(#blur)" opacity="0.8"/>
+          <circle r="4.5" fill="#ffffff"/>
         </g>
         <text class="center-1" x="200" y="200" text-anchor="middle">the loop</text>
         <text class="center-2" x="200" y="224" text-anchor="middle">HUMAN-GATED · AGENT-BUILT</text>
@@ -547,17 +571,17 @@
   <!-- ═══ PILLARS ═══ -->
   <div class="wrap pillars">
     <div class="pillar reveal">
-      <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></div>
+      <svg class="pillar-art" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M240 34h-46l-26 26h-58v40H52M240 70h-30l-20 20h-48v46H96M223 0v96l-22 22v60M180 0v24h-58V0"/><rect x="128" y="30" width="78" height="56" rx="7" fill="currentColor" fill-opacity=".08"/><path d="M128 43h78"/><circle cx="137" cy="36.5" r="1.8"/><circle cx="145" cy="36.5" r="1.8"/><circle cx="153" cy="36.5" r="1.8"/><path d="m151 55-8 8 8 8m22-16 8 8-8 8m-7-19-6 22"/><circle cx="52" cy="100" r="4" fill="#fff"/><circle cx="96" cy="136" r="4" fill="#fff"/><circle cx="201" cy="178" r="4" fill="#fff"/><circle cx="122" cy="24" r="4" fill="#fff"/><circle cx="232" cy="226" r="58" stroke-dasharray="3 9"/></svg>
       <h3>Software engineer since 2016</h3>
       <p>Java, TypeScript, C++, Go and .NET in fintech, public sector and enterprise teams.</p>
     </div>
     <div class="pillar reveal">
-      <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+      <svg class="pillar-art" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="166" cy="74" r="46" stroke-dasharray="4 6"/><path d="M166 28a46 46 0 0 1 46 46"/><path d="m205 67 7 7 7-7"/><path d="M120 74H72l-24 24v42M166 120v38l22 22h52M212 74h28M166 28V0"/><path d="M166 58l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="currentColor" fill-opacity=".15"/><rect x="160" y="22" width="12" height="12" rx="3" fill="#fff"/><rect x="206" y="68" width="12" height="12" rx="3" fill="#fff"/><rect x="160" y="114" width="12" height="12" rx="3" fill="#fff"/><rect x="114" y="68" width="12" height="12" rx="3" fill="#fff"/><circle cx="48" cy="140" r="4" fill="#fff"/><circle cx="240" cy="180" r="4" fill="#fff"/><circle cx="232" cy="230" r="60" stroke-dasharray="2 8"/></svg>
       <h3>AI-native delivery</h3>
       <p>Spec-driven, harnessed autonomous development with loop engineering built in.</p>
     </div>
     <div class="pillar reveal">
-      <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+      <svg class="pillar-art" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M70 168c34-8 44-60 86-62s40-40 66-56" stroke-dasharray="5 7"/><circle cx="70" cy="168" r="5" fill="#fff"/><circle cx="156" cy="106" r="5" fill="#fff"/><circle cx="222" cy="50" r="5" fill="#fff"/><path d="M222 50V14l22 9-22 9"/><rect x="104" y="18" width="62" height="44" rx="6" fill="currentColor" fill-opacity=".08"/><path d="M114 31h34M114 41h26M114 50h30"/><circle cx="196" cy="160" r="26"/><circle cx="196" cy="160" r="14"/><circle cx="196" cy="160" r="3" fill="currentColor"/><path d="M240 116l-36 36m0 0h12m-12 0v12"/><circle cx="236" cy="236" r="56" stroke-dasharray="3 9"/></svg>
       <h3>Product ownership</h3>
       <p>From research and definition through design, launch and iteration, on products I run.</p>
     </div>
@@ -567,7 +591,6 @@
   <section class="section wrap" id="now">
     <div class="section-head reveal">
       <div>
-        <p class="kicker">01 — Now</p>
         <h2>What I'm <em>doing</em></h2>
       </div>
       <p class="section-note">Running my own product studio alongside a software engineering contract.</p>
@@ -589,15 +612,15 @@
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            <span><strong>Harnessed autonomous development</strong>: a custom agent harness with defined roles and human approval gates turns a brief into a deployed product, using spec-driven development, loop engineering and continuous improvement.</span>
+            <span><strong>Harnessed autonomous development</strong>: a custom agent harness with defined roles and human approval gates drives a rapid, gated iteration loop, using spec-driven development, loop engineering and continuous improvement.</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            <span><strong>Commercial focus</strong>: market research, positioning and pricing shape what gets built.</span>
+            <span><strong>Purpose-led choices</strong>: products I care about and that fit my values, shaped by market research, positioning and pricing.</span>
           </li>
         </ul>
         <div class="role-foot">
-          <span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Cursor</span><span class="chip">TypeScript</span><span class="chip">React</span><span class="chip">Node.js</span>
+          <span class="chip">Spec-driven development</span><span class="chip">Agent harnesses</span><span class="chip">Loop engineering</span><span class="chip">Human-gated workflows</span><span class="chip">Product discovery</span><span class="chip">Positioning &amp; pricing</span>
         </div>
       </article>
 
@@ -634,53 +657,52 @@
   <section class="section wrap" id="products">
     <div class="section-head reveal">
       <div>
-        <p class="kicker">02 — Products</p>
         <h2>Things I've <em>built</em></h2>
       </div>
-      <p class="section-note">Each one designed, built and run by me. Hover a card to wake it up.</p>
+      <p class="section-note">Each one designed, built and run by me.</p>
     </div>
 
     <div class="products">
-      <article class="product wide reveal">
-        <div class="art"><canvas data-art="lsgv" aria-label="Illustrated high street with shops coming online"></canvas></div>
+      <article class="product wide p-lsgv reveal">
+        <div class="art"><canvas data-art="lsgv" aria-label="LSGV wordmark above an illustrated high street with shops coming online"></canvas></div>
         <div class="product-body">
           <div class="product-head"><h3>Local Shop Global Vision</h3><span class="tag tag-live">Live</span></div>
           <p class="desc">Modern, affordable websites for independent local businesses.</p>
           <ul class="features">
-            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>AI pipeline turns a client brief into a deployed website</li>
-            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Illustrated high street where each storefront comes online</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Rapid, human-gated AI workflow iterates each site from first draft to launch</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Showroom: an interactive, browser-style viewer for exploring live demos</li>
           </ul>
           <a class="go" href="https://localshopglobalvision.com" target="_blank" rel="noopener"><span class="label">Check it out</span><span class="url">localshopglobalvision.com</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
         </div>
       </article>
 
-      <article class="product wide reveal">
+      <article class="product wide p-xcryptic reveal">
         <div class="art"><canvas data-art="xcryptic" aria-label="Neon outline icons drifting around a cryptic clue being solved"></canvas></div>
         <div class="product-body">
           <div class="product-head"><h3>XCryptic</h3><span class="tag tag-live">Live</span></div>
           <p class="desc">Daily cryptic crosswords in English and Spanish, on web and phone.</p>
           <ul class="features">
             <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Clues written with custom AI skills and checked against an editorial rulebook</li>
-            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Live tournaments with private lobbies joined by a spoken word</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Daily clues and crosswords, tournaments and leaderboards</li>
           </ul>
           <a class="go" href="https://xcryptic.vercel.app" target="_blank" rel="noopener"><span class="label">Check it out</span><span class="url">xcryptic.vercel.app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
         </div>
       </article>
 
-      <article class="product reveal">
+      <article class="product p-forge reveal">
         <div class="art"><canvas data-art="forge" aria-label="Embers rising behind The Forge wordmark"></canvas></div>
         <div class="product-body">
           <div class="product-head"><h3>The Forge</h3><span class="tag tag-muted">Coming soon</span></div>
           <p class="desc">A ready-made AI agent harness that adapts itself to the buyer's own projects.</p>
           <ul class="features">
             <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Start prompt interviews the buyer and tailors the workspace</li>
-            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>Reactive 3D site where embers form the idea you type</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>The harness handles the technical workflows, so ideas stay in focus</li>
           </ul>
           <span class="go soon"><span class="label">Launching soon</span><span class="url">Launching soon</span></span>
         </div>
       </article>
 
-      <article class="product reveal">
+      <article class="product p-playlist reveal">
         <div class="art"><canvas data-art="playlist" aria-label="Tracks flowing between Spotify, YouTube and SoundCloud"></canvas></div>
         <div class="product-body">
           <div class="product-head"><h3>Playlist Sync</h3><span class="tag tag-live">Live</span></div>
@@ -693,7 +715,7 @@
         </div>
       </article>
 
-      <article class="product reveal">
+      <article class="product p-consistenz reveal">
         <div class="art"><canvas data-art="consistenz" aria-label="Signal and Noise task board with a focus score"></canvas></div>
         <div class="product-body">
           <div class="product-head"><h3>Consistenz</h3><span class="tag tag-live">Live</span></div>
@@ -712,7 +734,6 @@
   <section class="section wrap" id="toolkit">
     <div class="section-head reveal">
       <div>
-        <p class="kicker">03 — Toolkit</p>
         <h2>What I <em>work with</em></h2>
       </div>
     </div>
@@ -720,20 +741,20 @@
       <div class="tool-group reveal">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>AI engineering</h3>
         <div class="chips">
-          <span class="chip key">Agent harness engineering</span>
-          <span class="chip key">Spec-driven development</span>
-          <span class="chip key">Loop engineering</span>
-          <span class="chip">Multi-agent orchestration</span>
-          <span class="chip">Claude Code</span>
-          <span class="chip">Codex</span>
-          <span class="chip">Cursor</span>
+          <span class="chip">Agent harness engineering</span>
+          <span class="chip rainbow">Spec-driven development</span>
+          <span class="chip">Loop engineering</span>
+          <span class="chip rainbow">Multi-agent orchestration</span>
+          <span class="chip brand-claude"><svg viewBox="0 0 24 24" fill="#d97757" fill-rule="evenodd" aria-hidden="true"><path d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></svg>Claude Code</span>
+          <span class="chip brand-codex"><svg viewBox="0 0 24 24" fill="#3b5bdb" fill-rule="evenodd" aria-hidden="true"><path d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></svg>Codex</span>
+          <span class="chip brand-cursor"><svg viewBox="0 0 24 24" fill="#111" fill-rule="evenodd" aria-hidden="true"><path d="M22.106 5.68L12.5.135a.998.998 0 00-.998 0L1.893 5.68a.84.84 0 00-.419.726v11.186c0 .3.16.577.42.727l9.607 5.547a.999.999 0 00.998 0l9.608-5.547a.84.84 0 00.42-.727V6.407a.84.84 0 00-.42-.726zm-.603 1.176L12.228 22.92c-.063.108-.228.064-.228-.061V12.34a.59.59 0 00-.295-.51l-9.11-5.26c-.107-.062-.063-.228.062-.228h18.55c.264 0 .428.286.296.514z"/></svg>Cursor</span>
         </div>
       </div>
       <div class="tool-group reveal">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Software engineering</h3>
         <div class="chips">
-          <span class="chip key">TypeScript</span>
-          <span class="chip key">Java</span>
+          <span class="chip rainbow">TypeScript</span>
+          <span class="chip">Java</span>
           <span class="chip">C++</span>
           <span class="chip">Go</span>
           <span class="chip">.NET</span>
@@ -748,10 +769,10 @@
       <div class="tool-group reveal">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Product &amp; delivery</h3>
         <div class="chips">
-          <span class="chip key">Product ownership</span>
+          <span class="chip rainbow">Product ownership</span>
           <span class="chip">Discovery &amp; validation</span>
           <span class="chip">System design</span>
-          <span class="chip">TDD &amp; CI/CD</span>
+          <span class="chip rainbow">TDD &amp; CI/CD</span>
           <span class="chip">AWS</span>
           <span class="chip">Docker</span>
         </div>
@@ -763,7 +784,6 @@
   <section class="section wrap" id="journey">
     <div class="section-head reveal">
       <div>
-        <p class="kicker">04 — Journey</p>
         <h2>Where I <em>come from</em></h2>
       </div>
     </div>
@@ -805,8 +825,8 @@
   <!-- ═══ CTA ═══ -->
   <section class="cta night">
     <div class="wrap reveal">
-      <h2>Let's build something <em>real</em>.</h2>
-      <p>Available from January 2027 for AI product and software engineering roles.</p>
+      <h2>Open to new roles from <em>January 2027</em></h2>
+      <p>AI product engineering and software engineering positions. Happy to walk through any of these products or how I work.</p>
       <div class="hero-actions">
         <a class="btn btn-glow" href="mailto:Jonathanperez.11.02.98@gmail.com">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -815,7 +835,7 @@
         <a class="btn btn-ghost" href="https://linkedin.com/in/jonathan-perez-romero" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn btn-ghost" href="Jonathan%20Perez%20CV.pdf" download>Download PDF</a>
       </div>
-      <p class="foot">Designed and built by me, with my own agent harness.</p>
+      <p class="foot">This page was designed and built with my own agent harness.</p>
     </div>
   </section>
 </main>
@@ -868,6 +888,7 @@
     }
     function loop(now) { paint(now); if (visible && !reduce) raf = requestAnimationFrame(loop); }
     new ResizeObserver(size).observe(canvas);
+    if (document.fonts) document.fonts.ready.then(size);
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting; cancelAnimationFrame(raf); last = 0;
       if (visible && !reduce) raf = requestAnimationFrame(loop);
@@ -879,20 +900,115 @@
     host.addEventListener('pointerleave', () => { p.on = false; p.x = p.y = -999; });
   }
 
-  /* ── Hero: dot field that glows around the pointer ── */
+  /* ── Hero: dense dot field rolling in waves, glowing around the pointer ── */
   mount(document.getElementById('heroCanvas'), (w, h) => ({}), (c, w, h, s, t, dt, p) => {
-    const gap = 28;
-    for (let y = gap / 2; y < h; y += gap) {
-      for (let x = gap / 2; x < w; x += gap) {
-        const wave = 0.5 + 0.5 * Math.sin(x * 0.008 + y * 0.011 - t * 0.9);
+    const gap = 19;
+    for (let gy = gap / 2; gy < h + gap; gy += gap) {
+      for (let gx = gap / 2; gx < w + gap; gx += gap) {
+        const ph = gx * 0.011 + gy * 0.006 - t * 1.1;
+        const swell = Math.sin(ph) + 0.6 * Math.sin(gx * 0.004 - gy * 0.013 + t * 0.7);
+        const x = gx + Math.cos(gy * 0.02 + t * 0.9) * 5;
+        const y = gy + swell * 7;
+        const crest = Math.max(0, swell) / 1.6;
         const d = p.on ? Math.hypot(x - p.x, y - p.y) : 999;
-        const near = Math.max(0, 1 - d / 170);
-        const a = 0.06 + wave * 0.07 + near * 0.6;
-        c.fillStyle = near > 0.02 ? `rgba(53,224,181,${a})` : `rgba(200,220,215,${a})`;
-        c.beginPath(); c.arc(x, y, 1 + near * 1.6, 0, TAU); c.fill();
+        const near = Math.max(0, 1 - d / 180);
+        const a = Math.min(0.95, 0.13 + crest * 0.32 + near * 0.7);
+        c.fillStyle = (near > 0.03 || crest > 0.55) ? `rgba(53,224,181,${a})` : `rgba(205,225,220,${a})`;
+        c.beginPath(); c.arc(x, y, 0.9 + crest * 0.9 + near * 1.8, 0, TAU); c.fill();
       }
     }
   });
+
+  /* ── Hero loop: comet fills each step, then the ring swells and the steps reset ── */
+  (() => {
+    const svg = document.querySelector('.loop');
+    if (!svg) return;
+    const nodes = [...svg.querySelectorAll('.node')];
+    const comet = document.getElementById('loopComet');
+    const ring = document.getElementById('loopRing'), glow = document.getElementById('loopGlow'), line = document.getElementById('loopLine');
+    const TRAVEL = 8, PULSE = 1.6, CYCLE = TRAVEL + PULSE, CX = 200, CY = 200, R = 130;
+    const setAll = on => nodes.forEach(n => n.classList.toggle('on', on));
+    if (reduce) { setAll(true); return; }
+    let start = performance.now(), running = true;
+    new IntersectionObserver(([e]) => { running = e.isIntersecting; if (running) requestAnimationFrame(tick); }).observe(svg);
+    function tick(now) {
+      if (!running) return;
+      const t = ((now - start) / 1000) % CYCLE;
+      if (t < TRAVEL) {
+        const k = t / TRAVEL, a = -Math.PI / 2 + k * TAU;
+        comet.setAttribute('transform', `translate(${CX + R * Math.cos(a)} ${CY + R * Math.sin(a)})`);
+        nodes.forEach((n, i) => {
+          const reached = k >= i / 4;
+          n.classList.toggle('on', reached);
+          const since = (k - i / 4) * TRAVEL;
+          n.setAttribute('r', reached && since < 0.5 ? 9 + 5 * Math.sin(since / 0.5 * Math.PI) : 9);
+        });
+        ring.removeAttribute('transform'); glow.setAttribute('opacity', 0); line.setAttribute('stroke-width', 2);
+      } else {
+        const q = (t - TRAVEL) / PULSE, swell = Math.sin(Math.min(1, q * 1.25) * Math.PI);
+        comet.setAttribute('transform', `translate(${CX} ${CY - R})`);
+        const sc = 1 + swell * 0.07;
+        ring.setAttribute('transform', `translate(${CX} ${CY}) scale(${sc}) translate(${-CX} ${-CY})`);
+        glow.setAttribute('opacity', swell * 0.9); line.setAttribute('stroke-width', 2 + swell * 2);
+        setAll(q < 0.7);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    addEventListener('beforeprint', () => setAll(true));
+  })();
+
+  /* ── Topography: seamless contour tile drawn once, used as the page background ── */
+  (() => {
+    const main = document.querySelector('main');
+    if (!main) return;
+    const T = 960, G = 6, step = 6, cells = T / step;
+    // periodic value noise so the tile repeats without seams
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const layer = n => { const g = Array.from({ length: n * n }, rnd); return { n, g }; };
+    const L = [layer(G), layer(G * 2), layer(G * 4)];
+    const sm = x => x * x * (3 - 2 * x);
+    const sample = (l, u, v) => {
+      const x = u * l.n, y = v * l.n, x0 = Math.floor(x), y0 = Math.floor(y), fx = sm(x - x0), fy = sm(y - y0);
+      const at = (i, j) => l.g[((j % l.n + l.n) % l.n) * l.n + ((i % l.n + l.n) % l.n)];
+      const a = at(x0, y0), b = at(x0 + 1, y0), c = at(x0, y0 + 1), d = at(x0 + 1, y0 + 1);
+      return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+    };
+    const N = cells + 1, F = new Float32Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const u = i / cells, v = j / cells;
+      F[j * N + i] = sample(L[0], u, v) * 0.62 + sample(L[1], u, v) * 0.28 + sample(L[2], u, v) * 0.1;
+    }
+    const cv = document.createElement('canvas'); cv.width = cv.height = T;
+    const c = cv.getContext('2d');
+    c.lineWidth = 1.3; c.lineCap = 'round';
+    for (let lv = 0.12, li = 0; lv < 0.92; lv += 0.038, li++) {
+      c.strokeStyle = li % 5 === 0 ? 'rgba(14,159,126,0.26)' : 'rgba(14,159,126,0.14)';
+      c.beginPath();
+      for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+        const a = F[j * N + i], b = F[j * N + i + 1], d = F[(j + 1) * N + i], e = F[(j + 1) * N + i + 1];
+        const idx = (a > lv) | ((b > lv) << 1) | ((e > lv) << 2) | ((d > lv) << 3);
+        if (idx === 0 || idx === 15) continue;
+        const x = i * step, y = j * step;
+        const top = [x + step * (lv - a) / (b - a), y], right = [x + step, y + step * (lv - b) / (e - b)];
+        const bot = [x + step * (lv - d) / (e - d), y + step], left = [x, y + step * (lv - a) / (d - a)];
+        const seg = (p1, p2) => { c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); };
+        switch (idx) {
+          case 1: case 14: seg(left, top); break;
+          case 2: case 13: seg(top, right); break;
+          case 3: case 12: seg(left, right); break;
+          case 4: case 11: seg(right, bot); break;
+          case 6: case 9: seg(top, bot); break;
+          case 7: case 8: seg(left, bot); break;
+          case 5: seg(left, top); seg(right, bot); break;
+          case 10: seg(top, right); seg(left, bot); break;
+        }
+      }
+      c.stroke();
+    }
+    document.documentElement.style.setProperty('--topo', `url(${cv.toDataURL('image/png')})`);
+  })();
 
   /* ── LSGV: illustrated high street, shops come online in turn ── */
   const shopColours = [['#1f3d50', 'CAFÉ'], ['#3c5a3b', 'BOOKS'], ['#c9ad7f', 'BAKERY'], ['#24485a', 'FLORIST'], ['#5b6e3f', 'DELI']];
@@ -912,9 +1028,13 @@
     c.fillStyle = '#d5ddc4'; c.beginPath(); c.ellipse(w * 0.8, h * 1.05, w * 0.42, h * 0.38, 0, 0, TAU); c.fill();
     const ground = h - h * 0.1;
     c.fillStyle = '#e6dac4'; c.fillRect(0, ground, w, h - ground);
+    // wordmark, as on localshopglobalvision.com (Fraunces semibold, LSGV navy)
+    const fs = Math.min(34, h * 0.2);
+    c.font = `600 ${fs}px Fraunces, Georgia, serif`; c.fillStyle = '#1c2d4a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('LSGV', w / 2, h * 0.17);
     // shops
-    const n = shopColours.length, sw = Math.min(86, (w * 0.78) / n), gap = sw * 0.12;
-    const total = n * sw + (n - 1) * gap, x0 = (w - total) / 2, sh = Math.min(h * 0.62, sw * 1.12);
+    const n = shopColours.length, sw = Math.min(78, (w * 0.74) / n), gap = sw * 0.12;
+    const total = n * sw + (n - 1) * gap, x0 = (w - total) / 2, sh = Math.min(h * 0.5, sw * 1.05);
     const cycle = Math.floor(t / 1.1) % (n + 1);
     shopColours.forEach(([col, name], i) => {
       const x = x0 + i * (sw + gap), y = ground - sh;
@@ -1089,20 +1209,22 @@
 
   /* ── Consistenz: Signal vs Noise board with a focus ring and weekly bars ── */
   mount(document.querySelector('[data-art="consistenz"]'), (w, h) => ({}), (c, w, h, s, t, dt, p) => {
-    c.fillStyle = '#1e2124'; c.fillRect(0, 0, w, h);
-    const cyan = '#29b6f6', pad = w * 0.06, colW = w * 0.22, cardH = h * 0.14, top = h * 0.2;
+    c.fillStyle = '#222'; c.fillRect(0, 0, w, h);
+    const pink = '#e73879', gold = '#fcc737', pad = w * 0.06, colW = w * 0.22, cardH = h * 0.14, top = h * 0.2;
+    const grad = (x0, y0, x1, y1) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, pink); g.addColorStop(1, gold); return g; };
+    const cyan = pink;
     const rr = (x, y, ww, hh, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, ww, hh, r) : c.rect(x, y, ww, hh); };
     ['SIGNAL', 'NOISE'].forEach((label, col) => {
       const x = pad + col * (colW + w * 0.03);
-      c.fillStyle = col ? '#8a9099' : cyan; c.font = `600 ${Math.max(8, h * 0.065)}px 'JetBrains Mono', monospace`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.fillStyle = col ? gold : pink; c.font = `600 ${Math.max(8, h * 0.065)}px 'JetBrains Mono', monospace`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
       c.fillText(label, x, top - 8);
       for (let k = 0; k < 3; k++) {
         const y = top + k * (cardH + h * 0.05), idx = col * 3 + k, done = (Math.floor(t / 0.9) % 8) > idx;
         rr(x, y, colW, cardH, 6); c.fillStyle = '#2a2e33'; c.fill();
         c.fillStyle = done ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.42)'; c.fillRect(x + colW * 0.24, y + cardH * 0.42, colW * (0.55 - k * 0.08), 3);
         c.beginPath(); c.arc(x + colW * 0.12, y + cardH / 2, cardH * 0.22, 0, TAU);
-        if (done) { c.fillStyle = col ? '#8a9099' : cyan; c.fill(); c.strokeStyle = '#1e2124'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + colW * 0.085, y + cardH * 0.5); c.lineTo(x + colW * 0.11, y + cardH * 0.6); c.lineTo(x + colW * 0.155, y + cardH * 0.4); c.stroke(); }
-        else { c.strokeStyle = col ? '#8a9099' : cyan; c.lineWidth = 1.3; c.stroke(); }
+        if (done) { c.fillStyle = col ? gold : pink; c.fill(); c.strokeStyle = '#1e2124'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + colW * 0.085, y + cardH * 0.5); c.lineTo(x + colW * 0.11, y + cardH * 0.6); c.lineTo(x + colW * 0.155, y + cardH * 0.4); c.stroke(); }
+        else { c.strokeStyle = col ? gold : pink; c.lineWidth = 1.3; c.stroke(); }
       }
     });
     // focus ring
@@ -1110,7 +1232,7 @@
     const score = 0.62 + 0.28 * (0.5 + 0.5 * Math.sin(t * 0.7));
     c.lineWidth = R * 0.22; c.lineCap = 'round';
     c.strokeStyle = 'rgba(255,255,255,0.08)'; c.beginPath(); c.arc(rx, ry, R, 0, TAU); c.stroke();
-    c.strokeStyle = cyan; c.shadowColor = cyan; c.shadowBlur = 10; c.beginPath(); c.arc(rx, ry, R, -Math.PI / 2, -Math.PI / 2 + TAU * score); c.stroke(); c.shadowBlur = 0;
+    c.strokeStyle = grad(rx - R, ry - R, rx + R, ry + R); c.shadowColor = pink; c.shadowBlur = 10; c.beginPath(); c.arc(rx, ry, R, -Math.PI / 2, -Math.PI / 2 + TAU * score); c.stroke(); c.shadowBlur = 0;
     c.fillStyle = '#e8edf1'; c.font = `600 ${R * 0.62}px 'Instrument Sans', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(Math.round(score * 100), rx, ry - R * 0.08);
     c.fillStyle = '#8a9099'; c.font = `500 ${Math.max(7, R * 0.26)}px 'JetBrains Mono', monospace`; c.fillText('FOCUS', rx, ry + R * 0.42);
@@ -1119,8 +1241,13 @@
     for (let d = 0; d < 7; d++) {
       const v = 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(d * 1.7 + t * 0.9));
       const bh = h * 0.18 * v, x = bx + d * bw * 1.5;
-      c.fillStyle = d === 6 ? cyan : 'rgba(41,182,246,0.45)'; rr(x, base - bh, bw, bh, 2); c.fill();
+      c.globalAlpha = d === 6 ? 1 : 0.55; c.fillStyle = grad(x, base, x, base - h * 0.18); rr(x, base - bh, bw, bh, 2); c.fill(); c.globalAlpha = 1;
     }
+    // the app's gradient "+" button, bottom-right corner
+    const fr = Math.min(h * 0.11, 16), fx = w - fr - 12, fy = h - fr - 10, pop = 1 + 0.08 * Math.sin(t * 3);
+    c.fillStyle = grad(fx - fr, fy - fr, fx + fr, fy + fr); c.shadowColor = 'rgba(231,56,121,0.6)'; c.shadowBlur = 12;
+    c.beginPath(); c.arc(fx, fy, fr * pop, 0, TAU); c.fill(); c.shadowBlur = 0;
+    c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(fx - fr * 0.4, fy); c.lineTo(fx + fr * 0.4, fy); c.moveTo(fx, fy - fr * 0.4); c.lineTo(fx, fy + fr * 0.4); c.stroke();
   });
 })();
 </script>
